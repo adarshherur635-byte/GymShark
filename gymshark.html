@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Gymshark — Train Like An Animal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #ffffff;
+    --shark: #1a1a1a;
+    --accent: #c8ff00;
+    --accent2: #ff3b3b;
+    --gray: #888;
+    --light-gray: #f0f0f0;
+    --mid-gray: #2a2a2a;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    mix-blend-mode: difference;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; width: 100%;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem;
+    height: 70px;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,255,0,0.15);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content:'';
+    position:absolute; bottom:-4px; left:0;
+    width:0; height:1.5px;
+    background: var(--accent);
+    transition: width 0.25s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: var(--black);
+    padding: 0.6rem 1.5rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .nav-cta:hover { background: #d9ff1a; transform: scale(1.04); }
+
+  /* Hamburger */
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: none;
+    background: none; border: none; padding: 6px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--white); transition: all 0.3s;
+  }
+  .mobile-menu {
+    display: none; position: fixed; top: 70px; left: 0; width: 100%;
+    background: rgba(10,10,10,0.97);
+    padding: 2rem 3rem;
+    flex-direction: column; gap: 1.5rem; z-index: 99;
+    border-bottom: 1px solid rgba(200,255,0,0.2);
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.2rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--white); text-decoration: none;
+  }
+
+  /* Hero */
+  #hero {
+    height: 100vh;
+    position: relative;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 60%, rgba(0,0,0,0.6) 100%),
+      url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1800&q=80') center/cover no-repeat;
+    transform: scale(1.05);
+    transition: transform 6s ease;
+  }
+  #hero.loaded .hero-bg { transform: scale(1); }
+
+  .hero-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 1.2rem;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 3rem; max-width: 800px;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 10vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    opacity: 0; transform: translateY(30px);
+    animation: fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-title span { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 1.05rem; font-weight: 300;
+    color: rgba(255,255,255,0.8);
+    max-width: 420px; line-height: 1.7;
+    margin: 1.5rem 0 2.5rem;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 0.8s 1s forwards;
+  }
+  .btn-primary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem; letter-spacing: 0.2em;
+    text-transform: uppercase; font-weight: 700;
+    background: var(--accent); color: var(--black);
+    padding: 0.9rem 2.5rem;
+    text-decoration: none;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: background 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: #d9ff1a; transform: translateX(4px); }
+
+  .btn-outline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem; letter-spacing: 0.2em;
+    text-transform: uppercase; font-weight: 700;
+    border: 1.5px solid rgba(255,255,255,0.5);
+    color: var(--white);
+    padding: 0.9rem 2.5rem;
+    text-decoration: none;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateX(4px); }
+
+  .hero-scroll {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeUp 0.8s 1.4s forwards;
+  }
+  .hero-scroll span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.25em; color: rgba(255,255,255,0.5);
+  }
+  .scroll-line {
+    width: 1.5px; height: 50px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollLine 2s infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  .hero-stats {
+    position: absolute; bottom: 3rem; right: 3rem;
+    display: flex; gap: 2.5rem;
+    opacity: 0; animation: fadeUp 0.8s 1.2s forwards;
+  }
+  .stat-item { text-align: right; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem; line-height: 1;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.72rem; letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Section utility */
+  section { padding: 6rem 3rem; }
+  .section-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1; letter-spacing: 0.03em;
+    color: var(--white);
+  }
+
+  /* Ticker */
+  .ticker-wrap {
+    background: var(--accent);
+    overflow: hidden;
+    padding: 0.8rem 0;
+    white-space: nowrap;
+  }
+  .ticker-track {
+    display: inline-block;
+    animation: ticker 25s linear infinite;
+  }
+  .ticker-track span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--black); font-weight: 700;
+    padding: 0 2rem;
+  }
+  .ticker-track span.dot { padding: 0 0.5rem; }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* About / Mission */
+  #about {
+    background: var(--shark);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+  }
+  .about-img-wrap {
+    position: relative; height: 580px;
+  }
+  .about-img-main {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=900&q=80') center/cover;
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%);
+  }
+  .about-badge {
+    position: absolute; bottom: -1rem; right: -1rem;
+    width: 110px; height: 110px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--black);
+    text-align: center;
+    line-height: 1.1;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+  }
+  .about-badge strong { font-size: 2rem; display: block; }
+
+  .about-content .section-title { margin-bottom: 1.5rem; }
+  .about-content p {
+    color: rgba(255,255,255,0.7); line-height: 1.8;
+    font-size: 1rem; margin-bottom: 1.2rem;
+  }
+  .about-features {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    margin-top: 2rem;
+  }
+  .feature-item {
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+  }
+  .feature-item h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+  .feature-item p { font-size: 0.85rem; color: var(--gray); margin: 0; }
+
+  /* Programs */
+  #programs { background: var(--black); }
+  .programs-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 3rem;
+  }
+  .programs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+  }
+  .program-card {
+    position: relative; height: 480px;
+    overflow: hidden;
+    cursor: none;
+  }
+  .program-card .bg {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    transition: transform 0.6s ease;
+    filter: brightness(0.6);
+  }
+  .program-card:hover .bg { transform: scale(1.08); filter: brightness(0.4); }
+  .program-card:nth-child(1) .bg { background-image: url('https://images.unsplash.com/photo-1581009137042-c552e485697a?w=700&q=80'); }
+  .program-card:nth-child(2) .bg { background-image: url('https://images.unsplash.com/photo-1518611012118-696072aa579a?w=700&q=80'); }
+  .program-card:nth-child(3) .bg { background-image: url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=700&q=80'); }
+  .program-card:nth-child(4) .bg { background-image: url('https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=700&q=80'); }
+  .program-card:nth-child(5) .bg { background-image: url('https://images.unsplash.com/photo-1549476464-37392f717541?w=700&q=80'); }
+  .program-card:nth-child(6) .bg { background-image: url('https://images.unsplash.com/photo-1544033527-b192daee1f5b?w=700&q=80'); }
+
+  .program-info {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 2rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
+  }
+  .program-type {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.25em; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 0.5rem;
+  }
+  .program-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem; line-height: 1; color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+  .program-desc {
+    font-size: 0.85rem; color: rgba(255,255,255,0.6);
+    line-height: 1.5; max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, opacity 0.3s;
+    opacity: 0;
+  }
+  .program-card:hover .program-desc { max-height: 80px; opacity: 1; }
+  .program-link {
+    margin-top: 1rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.3s 0.1s, transform 0.3s 0.1s;
+  }
+  .program-link::after { content: '→'; }
+  .program-card:hover .program-link { opacity: 1; transform: translateY(0); }
+
+  /* Schedule */
+  #schedule {
+    background: var(--shark);
+  }
+  .schedule-header { margin-bottom: 3rem; }
+  .schedule-tabs {
+    display: flex; gap: 0; margin-top: 2rem; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .tab-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.18em;
+    text-transform: uppercase; font-weight: 600;
+    color: var(--gray); background: none; border: none;
+    padding: 0.8rem 1.5rem; cursor: none;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .schedule-content { display: none; padding-top: 2rem; }
+  .schedule-content.active { display: block; }
+
+  .class-list { display: flex; flex-direction: column; gap: 1rem; }
+  .class-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 140px 100px 120px;
+    align-items: center; gap: 1.5rem;
+    background: var(--mid-gray);
+    padding: 1.2rem 1.5rem;
+    border-left: 3px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .class-row:hover { border-left-color: var(--accent); background: #333; }
+  .class-time {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem; color: var(--accent);
+  }
+  .class-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem; letter-spacing: 0.05em; font-weight: 700;
+    color: var(--white);
+  }
+  .class-name small {
+    display: block; font-size: 0.75rem; color: var(--gray);
+    font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px;
+  }
+  .class-trainer {
+    font-size: 0.85rem; color: rgba(255,255,255,0.6);
+  }
+  .class-spots {
+    font-size: 0.8rem; color: rgba(255,255,255,0.5);
+  }
+  .class-spots.low { color: var(--accent2); }
+  .class-book {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    background: none; border: 1px solid rgba(255,255,255,0.25);
+    color: var(--white); padding: 0.5rem 1rem; cursor: none;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+  .class-book:hover { background: var(--accent); border-color: var(--accent); color: var(--black); }
+  .class-book.booked { background: var(--accent); border-color: var(--accent); color: var(--black); }
+
+  /* Trainers */
+  #trainers { background: var(--black); }
+  .trainers-header { margin-bottom: 3rem; }
+  .trainers-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5px;
+  }
+  .trainer-card {
+    position: relative; overflow: hidden;
+    cursor: none;
+  }
+  .trainer-img {
+    width: 100%; aspect-ratio: 3/4;
+    object-fit: cover;
+    filter: grayscale(30%) brightness(0.85);
+    transition: filter 0.5s, transform 0.5s;
+    display: block;
+  }
+  .trainer-card:hover .trainer-img { filter: grayscale(0%) brightness(0.7); transform: scale(1.05); }
+  .trainer-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 55%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1.5rem;
+  }
+  .trainer-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem; line-height: 1; color: var(--white);
+  }
+  .trainer-spec {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem; letter-spacing: 0.2em; color: var(--accent);
+    text-transform: uppercase; margin-top: 0.3rem;
+  }
+  .trainer-socials {
+    display: flex; gap: 0.8rem; margin-top: 1rem;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .trainer-card:hover .trainer-socials { opacity: 1; transform: translateY(0); }
+  .social-icon {
+    width: 32px; height: 32px;
+    border: 1px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; color: var(--white);
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .social-icon:hover { background: var(--accent); border-color: var(--accent); color: var(--black); }
+
+  /* Trainer images using Unsplash */
+  .trainer-card:nth-child(1) .trainer-img-bg {
+    background: url('https://images.unsplash.com/photo-1594381898411-846e7d193883?w=500&q=80') center/cover;
+    aspect-ratio: 3/4;
+  }
+  .trainer-card:nth-child(2) .trainer-img-bg {
+    background: url('https://images.unsplash.com/photo-1548690312-e3b507d8c110?w=500&q=80') center/cover;
+    aspect-ratio: 3/4;
+  }
+  .trainer-card:nth-child(3) .trainer-img-bg {
+    background: url('https://images.unsplash.com/photo-1607962837359-5e7e89f86776?w=500&q=80') center/cover;
+    aspect-ratio: 3/4;
+  }
+  .trainer-card:nth-child(4) .trainer-img-bg {
+    background: url('https://images.unsplash.com/photo-1571731956672-f2b94d7dd0cb?w=500&q=80') center/cover;
+    aspect-ratio: 3/4;
+  }
+
+  .trainer-img-bg {
+    width: 100%;
+    filter: grayscale(30%) brightness(0.85);
+    transition: filter 0.5s, transform 0.5s;
+  }
+  .trainer-card:hover .trainer-img-bg {
+    filter: grayscale(0%) brightness(0.7);
+    transform: scale(1.05);
+  }
+
+  /* Pricing */
+  #pricing {
+    background: var(--shark);
+  }
+  .pricing-header { text-align: center; margin-bottom: 3rem; }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px;
+    max-width: 960px; margin: 0 auto;
+  }
+  .pricing-card {
+    background: var(--mid-gray);
+    padding: 3rem 2rem;
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .pricing-card:hover { transform: translateY(-6px); }
+  .pricing-card.featured {
+    background: var(--black);
+    border-top: 3px solid var(--accent);
+  }
+  .plan-badge {
+    position: absolute; top: -1px; right: 2rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.15em;
+    background: var(--accent); color: var(--black);
+    padding: 0.3rem 0.8rem; font-weight: 700; text-transform: uppercase;
+  }
+  .plan-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--gray);
+    margin-bottom: 1rem;
+  }
+  .plan-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem; line-height: 1; color: var(--white);
+    margin-bottom: 0.2rem;
+  }
+  .plan-price sup { font-size: 1.5rem; vertical-align: top; margin-top: 0.8rem; }
+  .plan-period { font-size: 0.85rem; color: var(--gray); margin-bottom: 2rem; }
+  .plan-features { list-style: none; margin-bottom: 2.5rem; }
+  .plan-features li {
+    font-size: 0.9rem; color: rgba(255,255,255,0.7);
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .plan-features li::before { content: '✓'; color: var(--accent); font-size: 0.8rem; font-weight: 700; }
+  .plan-features li.no { color: rgba(255,255,255,0.3); }
+  .plan-features li.no::before { content: '×'; color: rgba(255,255,255,0.2); }
+
+  .plan-btn {
+    display: block; width: 100%;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700;
+    text-align: center; padding: 1rem;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    background: none; color: var(--white);
+    text-decoration: none; cursor: none;
+    transition: all 0.2s;
+  }
+  .plan-btn:hover, .pricing-card.featured .plan-btn {
+    background: var(--accent); border-color: var(--accent); color: var(--black);
+  }
+
+  /* Testimonials */
+  #testimonials { background: var(--black); overflow: hidden; }
+  .test-header { margin-bottom: 3rem; }
+  .test-slider {
+    display: flex; gap: 2rem;
+    animation: slideLeft 30s linear infinite;
+  }
+  .test-slider:hover { animation-play-state: paused; }
+  @keyframes slideLeft {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .test-card {
+    flex: 0 0 380px;
+    background: var(--mid-gray);
+    padding: 2rem;
+    border-top: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .test-card:hover { border-top-color: var(--accent); }
+  .test-stars { color: var(--accent); font-size: 0.85rem; letter-spacing: 0.1em; margin-bottom: 1rem; }
+  .test-text {
+    font-size: 0.95rem; color: rgba(255,255,255,0.75);
+    line-height: 1.7; margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .test-author {
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .test-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--shark);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem; color: var(--accent);
+    border: 1.5px solid rgba(200,255,0,0.3);
+  }
+  .test-name { font-size: 0.9rem; font-weight: 600; color: var(--white); }
+  .test-since { font-size: 0.75rem; color: var(--gray); }
+
+  /* Gallery strip */
+  .gallery-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); height: 320px;
+  }
+  .gallery-strip div {
+    background-size: cover; background-position: center;
+    transition: flex 0.4s ease;
+    cursor: none;
+    overflow: hidden;
+    position: relative;
+  }
+  .gallery-strip div::after {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(200,255,0,0);
+    transition: background 0.3s;
+  }
+  .gallery-strip div:hover::after { background: rgba(200,255,0,0.15); }
+
+  /* Newsletter */
+  #newsletter {
+    background: var(--accent);
+    padding: 5rem 3rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .newsletter-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    line-height: 1; color: var(--black);
+    letter-spacing: 0.03em;
+  }
+  .newsletter-sub { font-size: 1rem; color: rgba(0,0,0,0.6); margin-top: 0.8rem; }
+  .newsletter-form { display: flex; gap: 0; }
+  .newsletter-input {
+    flex: 1;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.9rem; background: rgba(0,0,0,0.1);
+    border: 1.5px solid rgba(0,0,0,0.25); border-right: none;
+    padding: 1rem 1.2rem; color: var(--black);
+    outline: none;
+  }
+  .newsletter-input::placeholder { color: rgba(0,0,0,0.4); }
+  .newsletter-input:focus { background: rgba(0,0,0,0.15); }
+  .newsletter-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700;
+    background: var(--black); color: var(--accent);
+    border: 1.5px solid var(--black); padding: 1rem 2rem; cursor: none;
+    transition: background 0.2s, color 0.2s;
+  }
+  .newsletter-btn:hover { background: #111; }
+
+  /* Footer */
+  footer {
+    background: #050505;
+    padding: 4rem 3rem 2rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+  }
+  .footer-brand .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem; color: var(--accent); letter-spacing: 0.1em;
+    margin-bottom: 1rem; display: block;
+  }
+  .footer-brand p {
+    font-size: 0.9rem; color: rgba(255,255,255,0.4);
+    line-height: 1.7; max-width: 280px;
+  }
+  .footer-col h5 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--white);
+    margin-bottom: 1.2rem;
+  }
+  .footer-col a {
+    display: block;
+    font-size: 0.875rem; color: rgba(255,255,255,0.4);
+    text-decoration: none; margin-bottom: 0.7rem;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--accent); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-bottom p { font-size: 0.8rem; color: rgba(255,255,255,0.25); }
+  .footer-socials { display: flex; gap: 1rem; }
+  .footer-socials a {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.4);
+    text-decoration: none; font-size: 0.85rem;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .footer-socials a:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,255,0,0.07); }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* CTA banner */
+  .cta-banner {
+    background:
+      linear-gradient(135deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.5) 100%),
+      url('https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=1800&q=80') center/cover;
+    padding: 7rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-banner::before {
+    content: 'GYMSHARK';
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18vw; color: rgba(255,255,255,0.03);
+    white-space: nowrap; letter-spacing: 0.05em;
+    pointer-events: none;
+  }
+  .cta-banner h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem,6vw,6rem);
+    line-height: 1; color: var(--white);
+    position: relative; z-index: 1;
+  }
+  .cta-banner h2 span { color: var(--accent); }
+  .cta-banner p {
+    font-size: 1.1rem; color: rgba(255,255,255,0.6);
+    margin: 1.2rem auto 2.5rem; max-width: 480px;
+    position: relative; z-index: 1;
+  }
+  .cta-banner .hero-btns { justify-content: center; position: relative; z-index: 1; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--shark);
+    width: 90%; max-width: 500px;
+    padding: 3rem; position: relative;
+    border-top: 3px solid var(--accent);
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1.5rem;
+    background: none; border: none; color: var(--gray);
+    font-size: 1.5rem; cursor: none; transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--accent); }
+  .modal h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem; color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+  .modal p { font-size: 0.9rem; color: var(--gray); margin-bottom: 1.8rem; }
+  .modal-form { display: flex; flex-direction: column; gap: 1rem; }
+  .modal-input {
+    font-family: 'Barlow', sans-serif;
+    background: var(--mid-gray); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white); padding: 0.9rem 1rem;
+    font-size: 0.9rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-submit {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700;
+    background: var(--accent); color: var(--black);
+    border: none; padding: 1rem;
+    cursor: none; transition: background 0.2s;
+    margin-top: 0.5rem;
+  }
+  .modal-submit:hover { background: #d9ff1a; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    #about { grid-template-columns: 1fr; }
+    .about-img-wrap { height: 320px; }
+    .programs-grid { grid-template-columns: 1fr 1fr; }
+    .trainers-grid { grid-template-columns: 1fr 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; max-width: 380px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    #newsletter { grid-template-columns: 1fr; }
+    .hero-stats { display: none; }
+    .gallery-strip { grid-template-columns: repeat(3,1fr); }
+    .gallery-strip div:nth-child(4),
+    .gallery-strip div:nth-child(5) { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .class-row { grid-template-columns: 80px 1fr 90px; }
+    .class-trainer, .class-spots { display: none; }
+    .programs-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  }
+  @media (max-width: 600px) {
+    .hero-content { padding: 0 1.5rem; }
+    .programs-grid { grid-template-columns: 1fr; }
+    .trainers-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">GYMSHARK</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+    <li><a href="#trainers">Trainers</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+  </ul>
+  <a href="#" class="nav-cta" onclick="openModal(); return false;">Join Now</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#programs" onclick="closeMobile()">Programs</a>
+  <a href="#schedule" onclick="closeMobile()">Schedule</a>
+  <a href="#trainers" onclick="closeMobile()">Trainers</a>
+  <a href="#pricing" onclick="closeMobile()">Pricing</a>
+  <a href="#" onclick="openModal(); closeMobile(); return false;" style="color: var(--accent);">Join Now →</a>
+</div>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-tag">Est. 2012 · Premium Fitness</p>
+    <h1 class="hero-title">TRAIN<br><span>BEYOND</span><br>LIMITS</h1>
+    <p class="hero-sub">More than a gym — a movement. Gymshark is where dedicated athletes are forged through elite training, science-backed nutrition, and relentless community.</p>
+    <div class="hero-btns">
+      <a href="#" class="btn-primary" onclick="openModal(); return false;">Start Free Trial</a>
+      <a href="#programs" class="btn-outline">Explore Programs</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">12K+</div>
+      <div class="stat-label">Active Members</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">240+</div>
+      <div class="stat-label">Weekly Classes</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">98%</div>
+      <div class="stat-label">Satisfaction Rate</div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Ticker -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span>Strength Training</span><span class="dot">◆</span>
+    <span>HIIT Classes</span><span class="dot">◆</span>
+    <span>CrossFit</span><span class="dot">◆</span>
+    <span>Yoga & Recovery</span><span class="dot">◆</span>
+    <span>Nutrition Coaching</span><span class="dot">◆</span>
+    <span>Personal Training</span><span class="dot">◆</span>
+    <span>Olympic Lifting</span><span class="dot">◆</span>
+    <span>Boxing &amp; MMA</span><span class="dot">◆</span>
+    <span>Cardio Endurance</span><span class="dot">◆</span>
+    <span>Strength Training</span><span class="dot">◆</span>
+    <span>HIIT Classes</span><span class="dot">◆</span>
+    <span>CrossFit</span><span class="dot">◆</span>
+    <span>Yoga & Recovery</span><span class="dot">◆</span>
+    <span>Nutrition Coaching</span><span class="dot">◆</span>
+    <span>Personal Training</span><span class="dot">◆</span>
+    <span>Olympic Lifting</span><span class="dot">◆</span>
+    <span>Boxing &amp; MMA</span><span class="dot">◆</span>
+    <span>Cardio Endurance</span><span class="dot">◆</span>
+  </div>
+</div>
+
+<!-- About -->
+<section id="about">
+  <div class="about-img-wrap reveal">
+    <div class="about-img-main"></div>
+    <div class="about-badge">
+      <strong>12</strong>Years<br>of Elite<br>Training
+    </div>
+  </div>
+  <div class="about-content">
+    <p class="section-tag reveal">Our Story</p>
+    <h2 class="section-title reveal">WE FORGE<br>CHAMPIONS</h2>
+    <p class="reveal">Founded in 2012, Gymshark began as a vision shared by two university students in Birmingham, UK — to build a fitness brand that truly understood athletes. Today, we've expanded that vision into world-class training facilities that serve over 12,000 members globally.</p>
+    <p class="reveal">Every machine, every program, every coach has been hand-selected to maximize your results. Whether you're a first-timer or a seasoned competitor, our environment is engineered to bring out your best performance, every single session.</p>
+    <div class="about-features reveal">
+      <div class="feature-item">
+        <h4>Elite Equipment</h4>
+        <p>Latest commercial-grade gear from Rogue, Life Fitness & Technogym</p>
+      </div>
+      <div class="feature-item">
+        <h4>Expert Coaches</h4>
+        <p>All trainers hold international certifications and 5+ years experience</p>
+      </div>
+      <div class="feature-item">
+        <h4>Science-Backed</h4>
+        <p>Programming developed with sport scientists and nutritionists</p>
+      </div>
+      <div class="feature-item">
+        <h4>24/7 Access</h4>
+        <p>Train on your schedule — our doors are always open for members</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Programs -->
+<section id="programs">
+  <div class="programs-header">
+    <div>
+      <p class="section-tag reveal">What We Offer</p>
+      <h2 class="section-title reveal">TRAINING<br>PROGRAMS</h2>
+    </div>
+    <a href="#schedule" class="btn-outline reveal" style="white-space:nowrap">View Full Schedule →</a>
+  </div>
+  <div class="programs-grid reveal">
+    <div class="program-card">
+      <div class="bg"></div>
+      <div class="program-info">
+        <p class="program-type">Power</p>
+        <h3 class="program-name">Strength & Power</h3>
+        <p class="program-desc">Build raw, functional strength using compound movements, progressive overload, and periodization strategies used by elite powerlifters.</p>
+        <a href="#schedule" class="program-link">Book Class</a>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="bg"></div>
+      <div class="program-info">
+        <p class="program-type">Conditioning</p>
+        <h3 class="program-name">HIIT Blast</h3>
+        <p class="program-desc">45-minute high-intensity interval training that torches calories, elevates your cardiovascular capacity, and builds lean muscle simultaneously.</p>
+        <a href="#schedule" class="program-link">Book Class</a>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="bg"></div>
+      <div class="program-info">
+        <p class="program-type">Functional</p>
+        <h3 class="program-name">CrossFit WOD</h3>
+        <p class="program-desc">Daily Workout of the Day (WOD) combining gymnastics, Olympic lifting, and metabolic conditioning for total-body athleticism.</p>
+        <a href="#schedule" class="program-link">Book Class</a>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="bg"></div>
+      <div class="program-info">
+        <p class="program-type">Combat</p>
+        <h3 class="program-name">Boxing & MMA</h3>
+        <p class="program-desc">Authentic striking technique and MMA fundamentals taught by ex-professional fighters. All skill levels welcome in our striking-focused facility.</p>
+        <a href="#schedule" class="program-link">Book Class</a>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="bg"></div>
+      <div class="program-info">
+        <p class="program-type">Mobility</p>
+        <h3 class="program-name">Yoga & Recovery</h3>
+        <p class="program-desc">Essential recovery and mobility programming to prevent injury, accelerate healing, and unlock greater range of motion in your lifts.</p>
+        <a href="#schedule" class="program-link">Book Class</a>
+      </div>
+    </div>
+    <div class="program-card">
+      <div class="bg"></div>
+      <div class="program-info">
+        <p class="program-type">Endurance</p>
+        <h3 class="program-name">Cardio Club</h3>
+        <p class="program-desc">From beginner 5K runners to marathon aspirants — structured endurance programming with heart-rate zone training and performance tracking.</p>
+        <a href="#schedule" class="program-link">Book Class</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Schedule -->
+<section id="schedule">
+  <div class="schedule-header reveal">
+    <p class="section-tag">Weekly Timetable</p>
+    <h2 class="section-title">CLASS<br>SCHEDULE</h2>
+  </div>
+  <div class="schedule-tabs reveal" id="tabs">
+    <button class="tab-btn active" onclick="switchTab('mon',this)">Monday</button>
+    <button class="tab-btn" onclick="switchTab('tue',this)">Tuesday</button>
+    <button class="tab-btn" onclick="switchTab('wed',this)">Wednesday</button>
+    <button class="tab-btn" onclick="switchTab('thu',this)">Thursday</button>
+    <button class="tab-btn" onclick="switchTab('fri',this)">Friday</button>
+    <button class="tab-btn" onclick="switchTab('sat',this)">Saturday</button>
+  </div>
+
+  <div class="schedule-content active reveal" id="tab-mon">
+    <div class="class-list">
+      <div class="class-row">
+        <div class="class-time">6:00 AM</div>
+        <div class="class-name">Strength & Power<small>45 min · Barbell Focus</small></div>
+        <div class="class-trainer">Coach Marcus Reed</div>
+        <div class="class-spots">8 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">8:30 AM</div>
+        <div class="class-name">HIIT Blast<small>45 min · All Levels</small></div>
+        <div class="class-trainer">Coach Zara Kim</div>
+        <div class="class-spots">12 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">12:00 PM</div>
+        <div class="class-name">Yoga & Recovery<small>60 min · Beginners OK</small></div>
+        <div class="class-trainer">Coach Sophie Lane</div>
+        <div class="class-spots low">2 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">5:00 PM</div>
+        <div class="class-name">CrossFit WOD<small>60 min · Intermediate</small></div>
+        <div class="class-trainer">Coach Dan Torres</div>
+        <div class="class-spots">6 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">7:00 PM</div>
+        <div class="class-name">Boxing & MMA<small>60 min · All Levels</small></div>
+        <div class="class-trainer">Coach Alex Reeves</div>
+        <div class="class-spots">10 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="schedule-content reveal" id="tab-tue">
+    <div class="class-list">
+      <div class="class-row">
+        <div class="class-time">6:30 AM</div>
+        <div class="class-name">Cardio Club<small>45 min · Zone 2 Focus</small></div>
+        <div class="class-trainer">Coach Zara Kim</div>
+        <div class="class-spots">15 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">9:00 AM</div>
+        <div class="class-name">Strength & Power<small>60 min · Olympic Lifting</small></div>
+        <div class="class-trainer">Coach Marcus Reed</div>
+        <div class="class-spots low">3 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">6:00 PM</div>
+        <div class="class-name">HIIT Blast<small>45 min · Advanced</small></div>
+        <div class="class-trainer">Coach Dan Torres</div>
+        <div class="class-spots">9 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">7:30 PM</div>
+        <div class="class-name">Yoga & Recovery<small>60 min · All Levels</small></div>
+        <div class="class-trainer">Coach Sophie Lane</div>
+        <div class="class-spots">11 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="schedule-content reveal" id="tab-wed">
+    <div class="class-list">
+      <div class="class-row">
+        <div class="class-time">6:00 AM</div>
+        <div class="class-name">CrossFit WOD<small>60 min · All Levels</small></div>
+        <div class="class-trainer">Coach Alex Reeves</div>
+        <div class="class-spots">7 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">10:00 AM</div>
+        <div class="class-name">Boxing & MMA<small>60 min · Beginners</small></div>
+        <div class="class-trainer">Coach Alex Reeves</div>
+        <div class="class-spots">14 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">5:30 PM</div>
+        <div class="class-name">Strength & Power<small>45 min · Squat Day</small></div>
+        <div class="class-trainer">Coach Marcus Reed</div>
+        <div class="class-spots low">1 spot left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">7:00 PM</div>
+        <div class="class-name">Cardio Club<small>45 min · Interval Run</small></div>
+        <div class="class-trainer">Coach Zara Kim</div>
+        <div class="class-spots">18 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="schedule-content reveal" id="tab-thu">
+    <div class="class-list">
+      <div class="class-row">
+        <div class="class-time">7:00 AM</div>
+        <div class="class-name">HIIT Blast<small>45 min · Bodyweight</small></div>
+        <div class="class-trainer">Coach Dan Torres</div>
+        <div class="class-spots">13 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">12:30 PM</div>
+        <div class="class-name">Yoga & Recovery<small>60 min · Deep Stretch</small></div>
+        <div class="class-trainer">Coach Sophie Lane</div>
+        <div class="class-spots">8 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">6:00 PM</div>
+        <div class="class-name">CrossFit WOD<small>60 min · Comp Prep</small></div>
+        <div class="class-trainer">Coach Dan Torres</div>
+        <div class="class-spots low">4 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="schedule-content reveal" id="tab-fri">
+    <div class="class-list">
+      <div class="class-row">
+        <div class="class-time">6:00 AM</div>
+        <div class="class-name">Strength & Power<small>60 min · Deadlift Focus</small></div>
+        <div class="class-trainer">Coach Marcus Reed</div>
+        <div class="class-spots">5 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">9:30 AM</div>
+        <div class="class-name">Boxing & MMA<small>60 min · Sparring</small></div>
+        <div class="class-trainer">Coach Alex Reeves</div>
+        <div class="class-spots low">2 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">5:00 PM</div>
+        <div class="class-name">HIIT Blast<small>45 min · AMRAP</small></div>
+        <div class="class-trainer">Coach Zara Kim</div>
+        <div class="class-spots">10 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">7:00 PM</div>
+        <div class="class-name">Cardio Club<small>45 min · Easy Recovery Run</small></div>
+        <div class="class-trainer">Coach Zara Kim</div>
+        <div class="class-spots">20 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="schedule-content reveal" id="tab-sat">
+    <div class="class-list">
+      <div class="class-row">
+        <div class="class-time">8:00 AM</div>
+        <div class="class-name">CrossFit WOD<small>90 min · Hero WOD</small></div>
+        <div class="class-trainer">Coach Dan Torres</div>
+        <div class="class-spots">16 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">10:00 AM</div>
+        <div class="class-name">Yoga & Recovery<small>75 min · Full Body</small></div>
+        <div class="class-trainer">Coach Sophie Lane</div>
+        <div class="class-spots">14 spots left</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+      <div class="class-row">
+        <div class="class-time">12:00 PM</div>
+        <div class="class-name">Open Gym<small>Unlimited · All access</small></div>
+        <div class="class-trainer">Staff Supervision</div>
+        <div class="class-spots">Open</div>
+        <button class="class-book" onclick="bookClass(this)">Book Now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trainers -->
+<section id="trainers">
+  <div class="trainers-header">
+    <p class="section-tag reveal">Meet the Team</p>
+    <h2 class="section-title reveal">ELITE<br>COACHES</h2>
+  </div>
+  <div class="trainers-grid reveal">
+    <div class="trainer-card">
+      <div class="trainer-img-bg" style="background: url('https://images.unsplash.com/photo-1590239926044-4131f5d0654d?w=500&q=80') center/cover; aspect-ratio:3/4; filter:grayscale(20%) brightness(0.85); transition: filter 0.5s, transform 0.5s;"></div>
+      <div class="trainer-overlay">
+        <div class="trainer-name">Marcus Reed</div>
+        <div class="trainer-spec">Strength & Power · Olympic Lifting</div>
+        <div class="trainer-socials">
+          <a href="#" class="social-icon" aria-label="Instagram">IG</a>
+          <a href="#" class="social-icon" aria-label="Twitter">TW</a>
+          <a href="#" class="social-icon" aria-label="YouTube">YT</a>
+        </div>
+      </div>
+    </div>
+    <div class="trainer-card">
+      <div class="trainer-img-bg" style="background: url('https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?w=500&q=80') center/cover; aspect-ratio:3/4; filter:grayscale(20%) brightness(0.85); transition: filter 0.5s, transform 0.5s;"></div>
+      <div class="trainer-overlay">
+        <div class="trainer-name">Zara Kim</div>
+        <div class="trainer-spec">HIIT · Endurance · Nutrition</div>
+        <div class="trainer-socials">
+          <a href="#" class="social-icon">IG</a>
+          <a href="#" class="social-icon">TW</a>
+          <a href="#" class="social-icon">YT</a>
+        </div>
+      </div>
+    </div>
+    <div class="trainer-card">
+      <div class="trainer-img-bg" style="background: url('https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=500&q=80') center/cover; aspect-ratio:3/4; filter:grayscale(20%) brightness(0.85); transition: filter 0.5s, transform 0.5s;"></div>
+      <div class="trainer-overlay">
+        <div class="trainer-name">Alex Reeves</div>
+        <div class="trainer-spec">Boxing · MMA · Combat Sports</div>
+        <div class="trainer-socials">
+          <a href="#" class="social-icon">IG</a>
+          <a href="#" class="social-icon">TW</a>
+          <a href="#" class="social-icon">YT</a>
+        </div>
+      </div>
+    </div>
+    <div class="trainer-card">
+      <div class="trainer-img-bg" style="background: url('https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=500&q=80') center/cover; aspect-ratio:3/4; filter:grayscale(20%) brightness(0.85); transition: filter 0.5s, transform 0.5s;"></div>
+      <div class="trainer-overlay">
+        <div class="trainer-name">Sophie Lane</div>
+        <div class="trainer-spec">Yoga · Mobility · Recovery</div>
+        <div class="trainer-socials">
+          <a href="#" class="social-icon">IG</a>
+          <a href="#" class="social-icon">TW</a>
+          <a href="#" class="social-icon">YT</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing">
+  <div class="pricing-header">
+    <p class="section-tag reveal">Membership Plans</p>
+    <h2 class="section-title reveal">CHOOSE YOUR<br>COMMITMENT</h2>
+    <p class="reveal" style="color: var(--gray); margin-top: 0.8rem; font-size:0.95rem;">No hidden fees. Cancel anytime. 7-day free trial on all plans.</p>
+  </div>
+  <div class="pricing-grid reveal">
+    <div class="pricing-card">
+      <p class="plan-name">Starter</p>
+      <div class="plan-price"><sup>£</sup>29</div>
+      <p class="plan-period">per month</p>
+      <ul class="plan-features">
+        <li>Full Gym Access</li>
+        <li>5 Group Classes / Month</li>
+        <li>Locker Room Access</li>
+        <li>App & Progress Tracking</li>
+        <li class="no">Personal Training Sessions</li>
+        <li class="no">Nutrition Coaching</li>
+        <li class="no">Guest Passes</li>
+      </ul>
+      <a href="#" class="plan-btn" onclick="openModal(); return false;">Get Started</a>
+    </div>
+    <div class="pricing-card featured">
+      <div class="plan-badge">Most Popular</div>
+      <p class="plan-name">Elite</p>
+      <div class="plan-price"><sup>£</sup>59</div>
+      <p class="plan-period">per month</p>
+      <ul class="plan-features">
+        <li>Full Gym Access</li>
+        <li>Unlimited Group Classes</li>
+        <li>Locker Room + Sauna Access</li>
+        <li>App & Advanced Analytics</li>
+        <li>2 PT Sessions / Month</li>
+        <li>Nutrition Coaching</li>
+        <li class="no">Guest Passes</li>
+      </ul>
+      <a href="#" class="plan-btn" onclick="openModal(); return false;">Get Started</a>
+    </div>
+    <div class="pricing-card">
+      <p class="plan-name">Athlete</p>
+      <div class="plan-price"><sup>£</sup>99</div>
+      <p class="plan-period">per month</p>
+      <ul class="plan-features">
+        <li>Full Gym Access</li>
+        <li>Unlimited Group Classes</li>
+        <li>Locker + Sauna + Spa Access</li>
+        <li>App & Advanced Analytics</li>
+        <li>8 PT Sessions / Month</li>
+        <li>Full Nutrition Coaching</li>
+        <li>4 Guest Passes / Month</li>
+      </ul>
+      <a href="#" class="plan-btn" onclick="openModal(); return false;">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section id="testimonials">
+  <div class="test-header">
+    <p class="section-tag reveal">What Members Say</p>
+    <h2 class="section-title reveal">REAL<br>RESULTS</h2>
+  </div>
+  <div class="test-slider">
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"Gymshark completely transformed my approach to fitness. Marcus helped me deadlift 200kg within 8 months. The coaches here don't just teach — they genuinely invest in you."</p>
+      <div class="test-author">
+        <div class="test-avatar">JH</div>
+        <div><div class="test-name">James Harrison</div><div class="test-since">Member since 2022</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"The HIIT classes with Zara are absolutely brutal in the best possible way. Lost 18kg in 5 months and hit my first unassisted pull-up. Gymshark is the real deal."</p>
+      <div class="test-author">
+        <div class="test-avatar">SP</div>
+        <div><div class="test-name">Sasha Patel</div><div class="test-since">Member since 2023</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"I've trained at 12 different gyms across the country. Gymshark's equipment quality, programming intelligence, and community culture is unmatched. Worth every penny."</p>
+      <div class="test-author">
+        <div class="test-avatar">OM</div>
+        <div><div class="test-name">Oliver Muir</div><div class="test-since">Member since 2021</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"Sophie's yoga sessions helped me recover from a back injury that stopped me training for a year. I'm now back squatting and feeling better than I ever did before the injury."</p>
+      <div class="test-author">
+        <div class="test-avatar">CW</div>
+        <div><div class="test-name">Clara Whitfield</div><div class="test-since">Member since 2022</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"Started with the boxing classes just for fitness. 6 months later I competed in my first amateur bout and won. Alex Reeves is genuinely one of the best coaches I've ever had."</p>
+      <div class="test-author">
+        <div class="test-avatar">TR</div>
+        <div><div class="test-name">Tyler Rhodes</div><div class="test-since">Member since 2023</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"The community aspect is what keeps me coming back every single day. These are my people. The morning crew especially — we hold each other accountable and celebrate every win together."</p>
+      <div class="test-author">
+        <div class="test-avatar">NK</div>
+        <div><div class="test-name">Nadia Khan</div><div class="test-since">Member since 2020</div></div>
+      </div>
+    </div>
+    <!-- Duplicate for loop -->
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"Gymshark completely transformed my approach to fitness. Marcus helped me deadlift 200kg within 8 months. The coaches here don't just teach — they genuinely invest in you."</p>
+      <div class="test-author">
+        <div class="test-avatar">JH</div>
+        <div><div class="test-name">James Harrison</div><div class="test-since">Member since 2022</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"The HIIT classes with Zara are absolutely brutal in the best possible way. Lost 18kg in 5 months and hit my first unassisted pull-up. Gymshark is the real deal."</p>
+      <div class="test-author">
+        <div class="test-avatar">SP</div>
+        <div><div class="test-name">Sasha Patel</div><div class="test-since">Member since 2023</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"I've trained at 12 different gyms across the country. Gymshark's equipment quality, programming intelligence, and community culture is unmatched. Worth every penny."</p>
+      <div class="test-author">
+        <div class="test-avatar">OM</div>
+        <div><div class="test-name">Oliver Muir</div><div class="test-since">Member since 2021</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"Sophie's yoga sessions helped me recover from a back injury that stopped me training for a year. I'm now back squatting and feeling better than I ever did before the injury."</p>
+      <div class="test-author">
+        <div class="test-avatar">CW</div>
+        <div><div class="test-name">Clara Whitfield</div><div class="test-since">Member since 2022</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"Started with the boxing classes just for fitness. 6 months later I competed in my first amateur bout and won. Alex Reeves is genuinely one of the best coaches I've ever had."</p>
+      <div class="test-author">
+        <div class="test-avatar">TR</div>
+        <div><div class="test-name">Tyler Rhodes</div><div class="test-since">Member since 2023</div></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p class="test-text">"The community aspect is what keeps me coming back every single day. These are my people. The morning crew especially — we hold each other accountable and celebrate every win together."</p>
+      <div class="test-author">
+        <div class="test-avatar">NK</div>
+        <div><div class="test-name">Nadia Khan</div><div class="test-since">Member since 2020</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<div class="gallery-strip">
+  <div style="background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80')"></div>
+  <div style="background-image: url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=600&q=80')"></div>
+  <div style="background-image: url('https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=600&q=80')"></div>
+  <div style="background-image: url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&q=80')"></div>
+  <div style="background-image: url('https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&q=80')"></div>
+</div>
+
+<!-- CTA Banner -->
+<div class="cta-banner">
+  <h2>READY TO <span>CHANGE</span><br>YOUR LIFE?</h2>
+  <p>Start your 7-day free trial today. No credit card required. Cancel anytime.</p>
+  <div class="hero-btns">
+    <a href="#" class="btn-primary" onclick="openModal(); return false;">Start Free Trial</a>
+    <a href="#pricing" class="btn-outline">View Plans</a>
+  </div>
+</div>
+
+<!-- Newsletter -->
+<section id="newsletter">
+  <div>
+    <div class="newsletter-title">GET THE EDGE.<br>STAY AHEAD.</div>
+    <p class="newsletter-sub">Training tips, nutrition insights, and exclusive member offers — delivered weekly.</p>
+  </div>
+  <div>
+    <form class="newsletter-form" onsubmit="handleNewsletter(event)">
+      <input type="email" class="newsletter-input" placeholder="Your email address" required id="newsletter-email"/>
+      <button type="submit" class="newsletter-btn">Subscribe</button>
+    </form>
+    <p style="font-size:0.78rem; color:rgba(0,0,0,0.45); margin-top:0.8rem;">No spam. Unsubscribe anytime. We respect your privacy.</p>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo">GYMSHARK</span>
+      <p>More than a gym — a community of driven individuals committed to becoming the best version of themselves. Founded in 2012 in Birmingham, UK.</p>
+      <div class="footer-socials" style="margin-top:1.5rem;">
+        <a href="#" aria-label="Instagram">IG</a>
+        <a href="#" aria-label="Twitter">TW</a>
+        <a href="#" aria-label="YouTube">YT</a>
+        <a href="#" aria-label="TikTok">TK</a>
+        <a href="#" aria-label="Facebook">FB</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Train</h5>
+      <a href="#programs">Strength & Power</a>
+      <a href="#programs">HIIT Blast</a>
+      <a href="#programs">CrossFit WOD</a>
+      <a href="#programs">Boxing & MMA</a>
+      <a href="#programs">Yoga & Recovery</a>
+      <a href="#programs">Cardio Club</a>
+    </div>
+    <div class="footer-col">
+      <h5>Gymshark</h5>
+      <a href="#about">Our Story</a>
+      <a href="#trainers">Our Coaches</a>
+      <a href="#pricing">Membership</a>
+      <a href="#">Locations</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+    </div>
+    <div class="footer-col">
+      <h5>Support</h5>
+      <a href="#">Contact Us</a>
+      <a href="#">FAQ</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Refund Policy</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Gymshark Fitness Ltd. All rights reserved. Designed for athletes, by athletes.</p>
+    <p style="color:rgba(255,255,255,0.15); font-size:0.72rem;">Birmingham · London · Manchester · Edinburgh</p>
+  </div>
+</footer>
+
+<!-- Join Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+    <h3>START YOUR<br>FREE TRIAL</h3>
+    <p>7 days. No credit card. Full access to all facilities and classes.</p>
+    <div class="modal-form" id="modal-form">
+      <input type="text" class="modal-input" placeholder="Full Name" required/>
+      <input type="email" class="modal-input" placeholder="Email Address" required/>
+      <input type="tel" class="modal-input" placeholder="Phone Number"/>
+      <select class="modal-input" style="cursor:none;">
+        <option value="" disabled selected>Select Your Goal</option>
+        <option>Build Muscle & Strength</option>
+        <option>Lose Weight & Tone</option>
+        <option>Improve Endurance</option>
+        <option>Athletic Performance</option>
+        <option>General Fitness</option>
+      </select>
+      <button type="button" class="modal-submit" onclick="submitForm()">CLAIM FREE TRIAL →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 6 + 'px';
+    cursor.style.top = my - 6 + 'px';
+  });
+  function animRing() {
+    rx += (mx - rx - 18) * 0.15;
+    ry += (my - ry - 18) * 0.15;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  // Nav scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Hero image parallax class
+  const hero = document.getElementById('hero');
+  setTimeout(() => hero.classList.add('loaded'), 100);
+
+  // Mobile menu
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  hamburger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+  });
+  function closeMobile() {
+    mobileMenu.classList.remove('open');
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => obs.observe(el));
+
+  // Tab switching
+  function switchTab(day, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.schedule-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + day).classList.add('active');
+  }
+
+  // Book class
+  function bookClass(btn) {
+    if (btn.classList.contains('booked')) {
+      btn.classList.remove('booked');
+      btn.textContent = 'Book Now';
+    } else {
+      btn.classList.add('booked');
+      btn.textContent = '✓ Booked';
+    }
+  }
+
+  // Modal
+  function openModal() {
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeModalOutside(e) {
+    if (e.target.id === 'modal') closeModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  function submitForm() {
+    const form = document.getElementById('modal-form');
+    form.innerHTML = `
+      <div style="text-align:center; padding: 2rem 0;">
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:4rem; color:var(--accent); line-height:1;">🏋️</div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--white); margin-top:1rem;">YOU'RE IN!</div>
+        <p style="color:var(--gray); font-size:0.9rem; margin-top:0.5rem; line-height:1.6;">Check your inbox — we've sent your welcome pack and trial details. See you on the gym floor!</p>
+        <button onclick="closeModal()" style="margin-top:1.5rem; font-family:'Barlow Condensed',sans-serif; font-size:0.8rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; background:var(--accent); color:var(--black); border:none; padding:0.9rem 2rem; cursor:none;">Let's Go →</button>
+      </div>
+    `;
+  }
+
+  // Newsletter
+  function handleNewsletter(e) {
+    e.preventDefault();
+    const input = document.getElementById('newsletter-email');
+    const form = e.target;
+    form.innerHTML = `<div style="font-family:'Barlow Condensed',sans-serif; font-size:1rem; letter-spacing:0.1em; color:var(--black); font-weight:700;">✓ &nbsp;You're subscribed! Check your inbox.</div>`;
+  }
+
+  // Trainer card image hover effect
+  document.querySelectorAll('.trainer-card').forEach(card => {
+    const bg = card.querySelector('.trainer-img-bg');
+    if (!bg) return;
+    card.addEventListener('mouseenter', () => {
+      bg.style.filter = 'grayscale(0%) brightness(0.7)';
+      bg.style.transform = 'scale(1.05)';
+    });
+    card.addEventListener('mouseleave', () => {
+      bg.style.filter = 'grayscale(20%) brightness(0.85)';
+      bg.style.transform = 'scale(1)';
+    });
+  });
+
+  // Smooth anchor scroll for nav links
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
